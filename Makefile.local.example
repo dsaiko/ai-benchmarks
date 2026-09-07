@@ -1,0 +1,8 @@
+# Copy to Makefile.local (gitignored) and fill in your values.
+AWS_PROFILE     := your-aws-profile
+S3_BUCKET       := www.saiko.cz
+S3_PATH         := ai-benchmarks/
+CLOUDFRONT_DIST := your-cloudfront-distribution-id
+# Optional: a local fixpoint checkout. `make update` copies bench/results.json
+# from it; without it the file is fetched from GitHub.
+FIXPOINT_DIR    := ../fixpoint

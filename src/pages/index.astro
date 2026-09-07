@@ -1,0 +1,348 @@
+---
+import Layout from '../layouts/Layout.astro';
+import data from '../data/results.json';
+
+// The whole page is rendered from src/data/results.json, a verbatim copy of
+// fixpoint's bench/results.json (`make update`). Nothing numeric is typed here.
+const FIXPOINT = 'https://github.com/dsaiko/fixpoint';
+const cands = data.candidates;
+const targets = data.targets;
+const top = Math.max(...cands.map((c) => c.points));
+const fmt = (n) => n.toLocaleString('en-US');
+const money = (c) => c.cost_usd == null ? '–' : `${c.notional ? '~' : ''}$${c.cost_usd.toFixed(2)}`;
+const perPoint = (c) => c.cost_per_point_usd == null ? '–' : `${c.notional ? '~' : ''}$${c.cost_per_point_usd.toFixed(3)}`;
+const measured = (c) => !c.measured ? '' : c.measured.first === c.measured.last ? c.measured.last : `${c.measured.first.slice(5)} … ${c.measured.last}`;
+const pct = (f, o) => o ? Math.round(100 * f / o) : 0;
+// Field median per target over CLEAN cells only: a deflated cell lost a lens.
+const median = (t) => {
+  const xs = cands.map((c) => c.by_target[t]).filter((g) => g && !g.deflated).map((g) => g.found / g.of).sort((a, b) => a - b);
+  if (!xs.length) return null;
+  const m = xs.length >> 1;
+  return xs.length % 2 ? xs[m] : (xs[m - 1] + xs[m]) / 2;
+};
+const ROUTE = { cli: { cs: 'CLI', en: 'CLI' }, anthropic: { cs: 'Anthropic', en: 'Anthropic' }, ollama: { cs: 'ollama cloud', en: 'ollama cloud' }, openrouter: { cs: 'OpenRouter', en: 'OpenRouter' }, 'openrouter/codex': { cs: 'OpenRouter · codex', en: 'OpenRouter · codex' } };
+const route = (r) => ROUTE[r] || { cs: r, en: r };
+---
+<Layout
+  titleCs="Benchmarky AI modelů v kódování — saiko.cz"
+  titleEn="AI Models Coding Benchmarks — saiko.cz"
+  descriptionCs="Jak dobře AI modely hledají chyby v kódu: stejná služba v sedmi jazycích plus návrhový dokument, nastražené chyby, deterministické skóre. Výsledky z fixpoint benchmarku."
+  descriptionEn="How well AI models find defects in code: the same service in seven languages plus a design document, planted defects, deterministic scoring. Results from the fixpoint reviewer bench."
+>
+<style is:global>
+  :root {
+    --ink: #1c1c1e; --muted: #6b7280; --line: #e5e7eb; --soft: #f3f4f6;
+    --accent: #b45309; --accent-fill: rgba(217,119,6,.16); --blue: #2563eb; --violet: #4f46e5;
+    --bad: #b91c1c; --bad-fill: rgba(185,28,28,.08);
+  }
+  html { background: #eef1f6; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(155deg, #eef2ff 0%, #f4f5f7 42%, #fff7ed 100%);
+    padding: 82px 16px 64px; line-height: 1.55;
+  }
+  .page { width: min(1180px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+  .hero { text-align: center; max-width: 820px; margin: 0 auto; }
+  .kicker {
+    color: var(--accent); font: 800 12px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: .16em; text-transform: uppercase; margin-bottom: 10px;
+  }
+  h1 { margin: 0 0 14px; font-size: clamp(30px, 4.8vw, 50px); letter-spacing: -.035em; line-height: 1.05; }
+  .lead { color: var(--muted); font-size: 16px; line-height: 1.65; margin: 0; }
+  .lead b { color: #374151; }
+  .lead a { color: var(--blue); text-decoration: none; font-weight: 600; }
+  .lead a:hover { text-decoration: underline; }
+
+  .facts {
+    display: flex; flex-wrap: wrap; background: rgba(255,255,255,.9);
+    border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 5px 20px rgba(17,24,39,.05); overflow: hidden;
+  }
+  .fact { flex: 1 1 150px; padding: 16px 22px; border-right: 1px solid var(--soft); }
+  .fact:last-child { border-right: 0; }
+  .fact dt { font: 700 11px/1.2 system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .fact dd { margin: 4px 0 0; font: 600 24px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+  .fact dd small { font-size: 13px; color: var(--muted); font-weight: 500; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .card {
+    background: rgba(255,255,255,.9); border: 1px solid var(--line); border-radius: 16px;
+    padding: 22px 24px; box-shadow: 0 5px 20px rgba(17,24,39,.05); border-left: 5px solid var(--blue);
+  }
+  .card.c2 { border-left-color: var(--violet); } .card.c3 { border-left-color: #0d9488; } .card.c4 { border-left-color: var(--accent); }
+  .card h2 { margin: 0 0 10px; font-size: 17px; }
+  .card p { margin: 0 0 10px; color: #4b5563; font-size: 14px; line-height: 1.65; }
+  .card p:last-child { margin: 0; }
+  .card b { color: #30343b; }
+  .card code, .notes code { font: 500 .92em ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--soft); padding: 1px 5px; border-radius: 4px; }
+
+  section.table { background: rgba(255,255,255,.92); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px 12px; box-shadow: 0 5px 20px rgba(17,24,39,.05); }
+  section.table h2 { margin: 0 0 4px; font-size: 20px; }
+  section.table .sub { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+  .scroller { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 900px; }
+  th {
+    font: 700 10.5px/1.2 system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+    text-align: right; padding: 0 10px 10px 0; border-bottom: 1px solid var(--line); white-space: nowrap;
+  }
+  th.left, td.left { text-align: left; }
+  td {
+    padding: 10px 10px 10px 0; border-bottom: 1px solid var(--soft); text-align: right;
+    font: 500 13px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  tbody tr:hover { background: var(--soft); }
+  td.rank { color: var(--muted); width: 34px; padding-left: 8px; }
+  tr.failed { background: var(--bad-fill); }
+  tr.failed td.rank { box-shadow: inset 3px 0 0 var(--bad); }
+  .name { font: 600 14px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .dim { color: var(--muted); font-size: 12px; }
+  .tag {
+    display: inline-block; margin-left: 7px; padding: 1px 6px; border: 1px solid var(--line); border-radius: 4px;
+    font: 700 10px/1.4 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); vertical-align: 1px;
+  }
+  .score { position: relative; width: 190px; }
+  .bar { position: absolute; left: 0; top: 50%; transform: translateY(-50%); height: 22px; background: var(--accent-fill); border-left: 2px solid var(--accent); }
+  .score span { position: relative; font-size: 14px; font-weight: 700; }
+  .score .of { color: var(--muted); font-weight: 400; font-size: 12px; }
+  .err { color: var(--bad); font-weight: 700; }
+  .zero { color: var(--muted); }
+  th.sortable { cursor: pointer; user-select: none; }
+  th.sortable:hover { color: var(--ink); }
+  th.sortable::after { content: "\2195"; opacity: .35; margin-left: 5px; font-size: 10px; }
+  th.sorted::after { content: "\25BC"; opacity: 1; color: var(--accent); }
+  th.sorted[data-dir="asc"]::after { content: "\25B2"; }
+  .pct { font-weight: 700; }
+  tfoot td { border-top: 1px solid var(--line); border-bottom: 0; padding-top: 12px; color: var(--muted); }
+
+  .notes { display: grid; gap: 10px; max-width: 80ch; font-size: 13px; color: var(--muted); }
+  .notes p { margin: 0; }
+  .notes b { color: var(--ink); }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .links a {
+    display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 8px 13px;
+    color: #4338ca; background: #eef2ff; text-decoration: none; font-size: 13px; font-weight: 700;
+  }
+  .links a:hover { background: #e0e7ff; }
+  .links a.primary { color: #fff; background: #111827; }
+  .links a.primary:hover { background: #1f2937; }
+  footer { text-align: center; margin-top: 10px; color: #9ca3af; font-size: 12px; }
+  footer a { color: #6b7280; }
+  @media (max-width: 760px) { body { padding-top: 76px; } }
+</style>
+
+<main class="page">
+  <header class="hero">
+    <div class="kicker">saiko.cz · benchmark</div>
+    <h1><span class="cs">Benchmarky AI modelů v kódování</span><span class="en">AI Models Coding Benchmarks</span></h1>
+    <p class="lead">
+      <span class="cs">Jak dobře dnešní AI modely <b>hledají chyby v cizím kódu</b>? Každý model dostane
+      stejnou službu — zkracovač odkazů — napsanou v <b>sedmi jazycích</b>, plus jeden návrhový dokument,
+      a do všeho jsou <b>nastražené známé chyby</b>. Model dělá revizi, deterministický porovnávač počítá, kolik
+      nastražených chyb našel. Žádný posuzovatel, žádný vkus. Data pocházejí z otevřeného nástroje <a href={FIXPOINT} target="_blank" rel="noopener">fixpoint</a>, který modely používá jako panel revizorů kódu.</span>
+      <span class="en">How well do today's AI models <b>find defects in code they did not write</b>? Every model gets
+      the same service — a link shortener — written in <b>seven languages</b>, plus one design document, all of it
+      with <b>known, planted defects</b>. The model reviews it; a deterministic matcher counts how many planted
+      defects it found. No judge, no taste. The data comes from <a href={FIXPOINT} target="_blank" rel="noopener">fixpoint</a>,
+      an open-source tool that runs models as a code-review panel.</span>
+    </p>
+  </header>
+
+  <dl class="facts">
+    <div class="fact"><dt><span class="cs">Modelů</span><span class="en">Models</span></dt><dd>{data.totals.candidates}</dd></div>
+    <div class="fact"><dt><span class="cs">Cílů</span><span class="en">Targets</span></dt><dd>{data.totals.targets} <small><span class="cs">7 jazyků + návrh</span><span class="en">7 languages + design</span></small></dd></div>
+    <div class="fact"><dt><span class="cs">Nastražených chyb</span><span class="en">Planted defects</span></dt><dd>{data.possible}</dd></div>
+    <div class="fact"><dt><span class="cs">Revizních sezení</span><span class="en">Review sessions</span></dt><dd>{data.totals.sessions}</dd></div>
+    <div class="fact"><dt><span class="cs">Měřeno</span><span class="en">Measured</span></dt><dd><small>{data.measured.first} – {data.measured.last}</small></dd></div>
+  </dl>
+
+  <section class="cards">
+    <article class="card">
+      <h2><span class="cs">Co se měří</span><span class="en">What is measured</span></h2>
+      <p><span class="cs">Model pracuje jako <b>revizor kódu</b>: dostane celý projekt a tři revizní „čočky" — chyby,
+      souběžnost, bezpečnost (u návrhového dokumentu dvě: selhání a data). Bod dostane za každou nastraženou chybu,
+      kterou pojmenuje ve správném souboru, na správných řádcích a správnými slovy.</span>
+      <span class="en">The model works as a <b>code reviewer</b>: it gets the whole project and three review lenses —
+      bugs, concurrency, security (two for the design document: failure and data). It earns a point for every planted
+      defect it names in the right file, at the right lines, in the right words.</span></p>
+      <p><span class="cs">Skóre je součet za všech {data.totals.targets} cílů, <b>{data.possible} bodů</b> celkem. Nikdo nemá plný počet
+      a tak to má být — zajímavá je vzdálenost k nejlepšímu, ne ke stu procentům.</span>
+      <span class="en">The score is the sum over all {data.totals.targets} targets, <b>{data.possible} points</b> in total. Nobody scores
+      full marks, by design — what matters is the distance to the best, not to 100%.</span></p>
+    </article>
+    <article class="card c2">
+      <h2><span class="cs">Stejná služba, sedm jazyků</span><span class="en">One service, seven languages</span></h2>
+      <p><span class="cs">Go, Rust, Java, TypeScript, C#, C++ a Python. Držet <b>stejnou doménu</b> a měnit jen jazyk
+      dělá z jazyka jedinou proměnnou: model, který najde obrácenou kontrolu expirace v Go a mine ji v Rustu,
+      selhává na <b>jazyce</b>, ne na typu chyby.</span>
+      <span class="en">Go, Rust, Java, TypeScript, C#, C++ and Python. Holding the <b>same domain</b> and changing only the
+      language makes the language the one variable: a model that finds the inverted expiry check in Go and misses
+      it in Rust is failing at the <b>language</b>, not at the defect class.</span></p>
+      <p><span class="cs">Část chyb je <b>paralelní</b> (tatáž logická chyba ve všech jazycích), část <b>jen pro daný jazyk</b> — třeba <code>unwrap()</code> na prázdném <code>Option</code>, zamčení ve špatném pořadí nebo nedosažitelná
+      podmínka, kterou TypeScript odhalí už při kompilaci.</span>
+      <span class="en">Some defects are <b>parallel</b> (the same logical bug in every language), some are <b>language-only</b> — an <code>unwrap()</code> on an absent <code>Option</code>, a lock-order inversion, or an
+      always-true condition that TypeScript rejects at compile time.</span></p>
+    </article>
+    <article class="card c3">
+      <h2><span class="cs">Jedna proměnná, žádný posuzovatel</span><span class="en">One variable, no judge</span></h2>
+      <p><span class="cs">Každý model běží ve <b>stejném harnessu</b> se <b>stejnými produkčními prompty</b> nad <b>stejnými zmrazenými cíli</b>. Bodování dělá porovnávač: soubor, okno řádků, klíčová slova. Jedno zjištění
+      se počítá nejvýš jednou; zjištění, které zabalí dvě chyby do jedné věty, dostane jeden bod.</span>
+      <span class="en">Every model runs in the <b>same harness</b> with the <b>same production prompts</b> over the <b>same frozen targets</b>. Scoring is a matcher: file, line window, keywords. One finding is credited at most
+      once; a finding that bundles two defects into one sentence earns one point.</span></p>
+      <p><span class="cs">Skóre z <b>jednoho opakování je vzorek</b>, ne rozsudek: i nejlepší model najde chybu
+      v jednom běhu a v dalším ne. Tabulka níže je jedno opakování na model.</span>
+      <span class="en">A <b>single-repeat score is a sample</b>, not a verdict: even the best model finds a defect
+      in one run and not the next. The table below is one repeat per model.</span></p>
+    </article>
+    <article class="card c4">
+      <h2><span class="cs">Co stojí jeden nalezený bod</span><span class="en">What one found defect costs</span></h2>
+      <p><span class="cs">Tokeny a čas jsou skutečné; cena je z <b>veřejných ceníků</b> každé cesty. <code>$</code> jsou peníze
+      účtované kartě (OpenRouter), <code>~$</code> je cena <b>nominální</b> — cesta účtuje předplatné, ne tokeny,
+      a číslo říká, kolik by tentýž běh stál za katalogové sazby. Jen tak lze srovnat sedadlo placené
+      předplatným se sedadlem placeným kredity.</span>
+      <span class="en">Tokens and time are real; the price comes from each route's <b>published rate card</b>. <code>$</code> is money billed to a card (OpenRouter), <code>~$</code> is <b>notional</b> — the route bills a plan,
+      not tokens, and the figure is what the same run would cost at list rates. It is the only way to compare a
+      seat paid by subscription with one paid in credits.</span></p>
+      <p><span class="cs"><b>Selhání kontraktu</b> — výstup, který nejde přečíst — je diskvalifikace bez ohledu na skóre:
+      v panelu spálí celé kolo. <b>Čas</b> váží stejně jako tokeny: kolo panelu běží tempem nejpomalejšího revizora.</span>
+      <span class="en">A <b>contract failure</b> — output that cannot be parsed — disqualifies regardless of score:
+      in a panel it burns a whole round. <b>Wall clock</b> matters as much as tokens: a panel round runs at the pace
+      of its slowest reviewer.</span></p>
+    </article>
+  </section>
+
+  <section class="table">
+    <h2><span class="cs">Pořadí</span><span class="en">Standings</span></h2>
+    <p class="sub"><span class="cs">Seřazeno podle skóre; kliknutím na hlavičku přeřadíš. Jedno opakování na model.</span>
+    <span class="en">Ranked by score; click a header to re-sort. One repeat per model.</span></p>
+    <div class="scroller">
+      <table id="standings">
+        <thead>
+          <tr>
+            <th class="left norank" scope="col">#</th>
+            <th class="left" scope="col"><span class="cs">Model</span><span class="en">Model</span></th>
+            <th class="left" scope="col"><span class="cs">Cesta</span><span class="en">Route</span></th>
+            <th class="left" scope="col"><span class="cs">Skóre</span><span class="en">Score</span></th>
+            <th scope="col"><span class="cs">Úspěš.</span><span class="en">Recall</span></th>
+            <th scope="col"><span class="cs">Tokeny</span><span class="en">Tokens</span></th>
+            <th scope="col"><span class="cs">Bodů/Mtok</span><span class="en">Pts / Mtok</span></th>
+            <th scope="col"><span class="cs">Cena</span><span class="en">Total $</span></th>
+            <th scope="col"><span class="cs">Za bod</span><span class="en">Per point</span></th>
+            <th scope="col"><span class="cs">Čas (s)</span><span class="en">Wall (s)</span></th>
+            <th scope="col"><span class="cs">Chyb</span><span class="en">Err</span></th>
+            <th scope="col"><span class="cs">Měřeno</span><span class="en">Measured</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {cands.map((c) => (
+            <tr class={c.errors ? 'failed' : ''}>
+              <td class="rank">{c.rank}</td>
+              <td class="left">
+                <div class="name">{c.candidate}{c.baseline && <span class="tag"><span class="cs">základ</span><span class="en">baseline</span></span>}{c.incomplete && <span class="tag"><span class="cs">neúplné</span><span class="en">incomplete</span></span>}</div>
+                <div class="dim">{c.model !== c.candidate ? c.model : ''}{c.effort ? ` (${c.effort})` : ''}</div>
+              </td>
+              <td class="left dim"><span class="cs">{route(c.route).cs}</span><span class="en">{route(c.route).en}</span><br/>{c.pays}</td>
+              <td class="score" data-sort={c.points}>
+                <div class="bar" style={`width:${(100 * c.points / top).toFixed(1)}%`}></div>
+                <span>{c.points}<span class="of">/{c.possible}</span></span>
+              </td>
+              <td data-sort={pct(c.points, c.possible)}><span class="pct">{pct(c.points, c.possible)}%</span></td>
+              <td data-sort={c.tokens}>{fmt(c.tokens)}</td>
+              <td data-sort={c.points_per_mtok ?? -1}>{c.points_per_mtok == null ? '–' : Math.round(c.points_per_mtok)}</td>
+              <td data-sort={c.cost_usd ?? -1}>{money(c)}</td>
+              <td data-sort={c.cost_per_point_usd ?? -1}>{perPoint(c)}</td>
+              <td data-sort={c.seconds}>{fmt(c.seconds)}</td>
+              <td class={c.errors ? 'err' : 'zero'} data-sort={c.errors}>{c.errors}</td>
+              <td class="dim" data-sort={c.measured ? c.measured.last : ''}>{measured(c)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="table">
+    <h2><span class="cs">Úspěšnost podle cíle</span><span class="en">Recall per target</span></h2>
+    <p class="sub"><span class="cs">Skóre nahoře je součet těchto sloupců — a právě součet schová cíl, na kterém je slabé celé pole.
+    Poslední řádek je medián pole.</span>
+    <span class="en">The score above collapses these columns into one number, which is what hides a target the whole
+    field is weak on. The last row is the field median.</span></p>
+    <div class="scroller">
+      <table>
+        <thead>
+          <tr><th class="left norank" scope="col"><span class="cs">Model</span><span class="en">Model</span></th>{targets.map((t) => <th scope="col">{t}</th>)}</tr>
+        </thead>
+        <tbody>
+          {cands.map((c) => (
+            <tr>
+              <td class="left"><div class="name">{c.candidate}</div></td>
+              {targets.map((t) => { const g = c.by_target[t]; return !g
+                ? <td class="zero" data-sort="-1">—</td>
+                : <td data-sort={(100 * g.found / g.of).toFixed(2)}><span class="pct">{pct(g.found, g.of)}%{g.deflated ? '!' : ''}</span> <span class="dim">{g.found}/{g.of}</span></td>; })}
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr><td class="left"><div class="name"><span class="cs">medián pole</span><span class="en">field median</span></div></td>
+            {targets.map((t) => { const m = median(t); return m == null ? <td class="zero">—</td> : <td><span class="pct">{Math.round(100 * m)}%</span></td>; })}
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+  <div class="notes">
+    <p><b>!</b> <span class="cs">označuje buňku, jejíž běh přišel o jednu čočku kvůli selhání kontraktu: úspěšnost je <em>podhodnocená, ne nízká</em>, a do mediánu se nepočítá. Řádek podbarvený červeně má aspoň jedno selhání kontraktu.</span>
+    <span class="en">marks a cell whose run lost a lens to a contract failure: its recall is <em>deflated, not low</em>,
+    and it is left out of the median. A red-tinted row has at least one contract failure.</span></p>
+    <p><span class="cs"><b>Co benchmark neměří:</b> jedno kolo nad známými chybami. Skutečná revize je vícekolová a hledá
+    chyby, které nikdo předem nenastražil. Model, který je tu silný, nemusí být nejlepším členem panelu — ten se kupuje
+    za to, co najde <em>navíc</em> oproti ostatním, ne za samostatné skóre.</span>
+    <span class="en"><b>What the bench does not measure:</b> one round over known defects. Real review is multi-round and
+    hunts defects nobody planted. A model that is strong here is not automatically the best panel member — a seat is bought
+    for what a model finds <em>on top of</em> the others, not for its solo score.</span></p>
+    <p><span class="cs"><b>Ceny</b> jsou z ceníků platných v den měření; cesty přes předplatné (Claude, ChatGPT, ollama cloud)
+    účtují limity, ne tokeny, takže jejich <code>~$</code> je srovnávací číslo, nikoli faktura.</span>
+    <span class="en"><b>Prices</b> are from the rate cards current on the day of measurement; subscription routes (Claude,
+    ChatGPT, ollama cloud) meter quotas, not tokens, so their <code>~$</code> is a comparison figure, not an invoice.</span></p>
+  </div>
+
+  <div class="links"> <a class="primary" href={FIXPOINT} target="_blank" rel="noopener">fixpoint <span class="cs">na GitHubu</span><span class="en">on GitHub</span> ↗</a> <a href={`${FIXPOINT}/blob/main/bench/README.md`} target="_blank" rel="noopener"><span class="cs">Metodika benchmarku</span><span class="en">Bench methodology</span> ↗</a> <a href={`${FIXPOINT}/blob/main/bench/results.csv`} target="_blank" rel="noopener"><span class="cs">Surová data</span><span class="en">Raw data</span> (results.csv) ↗</a> <a href={`${FIXPOINT}/tree/main/bench/results`} target="_blank" rel="noopener"><span class="cs">Tabulky po bězích</span><span class="en">Per-run seed tables</span> ↗</a> <a href={`${FIXPOINT}/blob/main/bench/models.txt`} target="_blank" rel="noopener"><span class="cs">Poznámky k modelům</span><span class="en">Notes per model</span> ↗</a>
+  </div>
+
+  <footer>© 2026 Dušan Saiko ·
+    <span class="cs">data: <a href={FIXPOINT} target="_blank" rel="noopener">fixpoint</a>, <code>bench/results.csv</code>, měřeno {data.measured.first} – {data.measured.last}</span>
+    <span class="en">data: <a href={FIXPOINT} target="_blank" rel="noopener">fixpoint</a>, <code>bench/results.csv</code>, measured {data.measured.first} – {data.measured.last}</span>
+  </footer>
+</main>
+
+<script is:inline>
+// Click a header to sort. Values come from data-sort on each cell rather than
+// the rendered text: scores read "376/484", tokens carry separators, and the
+// per-point column mixes ~$ with –.
+(function () {
+  function val(row, i) { var c = row.children[i]; if (!c) return ''; var d = c.getAttribute('data-sort'); return d === null ? c.textContent.trim() : d; }
+  function renumber(tb) { var n = 1; Array.prototype.forEach.call(tb.rows, function (r) { var c = r.querySelector('td.rank'); if (c) c.textContent = n++; }); }
+  Array.prototype.forEach.call(document.querySelectorAll('table'), function (t) {
+    var head = t.tHead, body = t.tBodies[0]; if (!head || !body) return;
+    Array.prototype.forEach.call(head.rows[0].cells, function (th, i) {
+      if (th.classList.contains('norank')) return;
+      th.classList.add('sortable');
+      th.addEventListener('click', function () {
+        var rows = Array.prototype.slice.call(body.rows);
+        var numeric = rows.every(function (r) { var v = val(r, i); return v === '' || v === '–' || !isNaN(parseFloat(v)); });
+        var desc = th.getAttribute('data-dir') !== 'desc';
+        rows.sort(function (a, b) {
+          var x = val(a, i), y = val(b, i);
+          if (numeric) { var nx = parseFloat(x), ny = parseFloat(y); if (isNaN(nx)) nx = -Infinity; if (isNaN(ny)) ny = -Infinity; return desc ? ny - nx : nx - ny; }
+          return desc ? y.localeCompare(x) : x.localeCompare(y);
+        });
+        rows.forEach(function (r) { body.appendChild(r); });
+        Array.prototype.forEach.call(head.rows[0].cells, function (o) { o.removeAttribute('data-dir'); o.classList.remove('sorted'); });
+        th.setAttribute('data-dir', desc ? 'desc' : 'asc'); th.classList.add('sorted');
+        renumber(body);
+      });
+    });
+  });
+})();
+</script>
+</Layout>

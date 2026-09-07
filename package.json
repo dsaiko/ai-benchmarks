@@ -1,0 +1,17 @@
+{
+  "name": "ai-coding-benchmarks",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI models coding benchmarks: the fixpoint reviewer bench standings, published at www.saiko.cz/ai-benchmarks",
+  "license": "MIT",
+  "author": "Dusan Saiko",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "^7.1.3"
+  }
+}
