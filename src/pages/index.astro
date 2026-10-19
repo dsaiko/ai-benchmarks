@@ -92,8 +92,6 @@ const route = (r) => ROUTE[r] || { cs: r, en: r };
   }
   tbody tr:hover { background: var(--soft); }
   td.rank { color: var(--muted); width: 34px; padding-left: 8px; }
-  tr.failed { background: var(--bad-fill); }
-  tr.failed td.rank { box-shadow: inset 3px 0 0 var(--bad); }
   .name { font: 600 14px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   .dim { color: var(--muted); font-size: 12px; }
   .tag {
@@ -203,10 +201,15 @@ const route = (r) => ROUTE[r] || { cs: r, en: r };
       not tokens, and the figure is what the same run would cost at list rates. It is the only way to compare a
       seat paid by subscription with one paid in credits.</span></p>
       <p><span class="cs"><b>Selhání kontraktu</b> — výstup, který nejde přečíst — je diskvalifikace bez ohledu na skóre:
-      v panelu spálí celé kolo. <b>Čas</b> váží stejně jako tokeny: kolo panelu běží tempem nejpomalejšího revizora.</span>
+      v panelu spálí celé kolo. <b>Timeout</b> je sezení, které nedoběhne do 30minutového limitu: model je pomalý, ne
+      nespolehlivý ve formátu, ale čočku stojí stejně a kolo panelu na něj čeká celých 30 minut. Obojí se počítá
+      za každé neúspěšné sezení přes všechny běhy modelu, opakování včetně. <b>Čas</b> váží stejně jako tokeny:
+      kolo panelu běží tempem nejpomalejšího revizora.</span>
       <span class="en">A <b>contract failure</b> — output that cannot be parsed — disqualifies regardless of score:
-      in a panel it burns a whole round. <b>Wall clock</b> matters as much as tokens: a panel round runs at the pace
-      of its slowest reviewer.</span></p>
+      in a panel it burns a whole round. A <b>timeout</b> is a session that did not finish within the 30-minute lens
+      budget: the model is slow, not unreliable in its format, but it costs the same lens and a panel round waits the
+      full 30 minutes for it. Both are counted per failed session, across every run of the model, re-runs included.
+      <b>Wall clock</b> matters as much as tokens: a panel round runs at the pace of its slowest reviewer.</span></p>
     </article>
   </section>
 
@@ -228,13 +231,15 @@ const route = (r) => ROUTE[r] || { cs: r, en: r };
             <th scope="col"><span class="cs">Cena</span><span class="en">Total $</span></th>
             <th scope="col"><span class="cs">Za bod</span><span class="en">Per point</span></th>
             <th scope="col"><span class="cs">Čas (s)</span><span class="en">Wall (s)</span></th>
-            <th scope="col"><span class="cs">Chyb</span><span class="en">Err</span></th>
+            <th scope="col"><span class="cs">Kontrakt</span><span class="en">Contract</span></th>
+            <th scope="col"><span class="cs">Timeouty</span><span class="en">Timeouts</span></th>
+            {data.totals.other_failures ? <th scope="col"><span class="cs">Jiné</span><span class="en">Other</span></th> : null}
             <th scope="col"><span class="cs">Měřeno</span><span class="en">Measured</span></th>
           </tr>
         </thead>
         <tbody>
           {cands.map((c) => (
-            <tr class={c.errors ? 'failed' : ''}>
+            <tr>
               <td class="rank">{c.rank}</td>
               <td class="left">
                 <div class="name">{c.candidate}{c.baseline && <span class="tag"><span class="cs">základ</span><span class="en">baseline</span></span>}{c.incomplete && <span class="tag"><span class="cs">neúplné</span><span class="en">incomplete</span></span>}</div>
@@ -251,7 +256,9 @@ const route = (r) => ROUTE[r] || { cs: r, en: r };
               <td data-sort={c.cost_usd ?? -1}>{money(c)}</td>
               <td data-sort={c.cost_per_point_usd ?? -1}>{perPoint(c)}</td>
               <td data-sort={c.seconds}>{fmt(c.seconds)}</td>
-              <td class={c.errors ? 'err' : 'zero'} data-sort={c.errors}>{c.errors}</td>
+              <td class={c.contract_failures ? 'err' : 'zero'} data-sort={c.contract_failures}>{c.contract_failures}</td>
+              <td class={c.timeouts ? 'err' : 'zero'} data-sort={c.timeouts}>{c.timeouts}</td>
+              {data.totals.other_failures ? <td class={c.other_failures ? 'err' : 'zero'} data-sort={c.other_failures}>{c.other_failures}</td> : null}
               <td class="dim" data-sort={c.measured ? c.measured.last : ''}>{measured(c)}</td>
             </tr>
           ))}
@@ -291,9 +298,10 @@ const route = (r) => ROUTE[r] || { cs: r, en: r };
   </section>
 
   <div class="notes">
-    <p><b>!</b> <span class="cs">označuje buňku, jejíž běh přišel o jednu čočku kvůli selhání kontraktu: úspěšnost je <em>podhodnocená, ne nízká</em>, a do mediánu se nepočítá. Řádek podbarvený červeně má aspoň jedno selhání kontraktu.</span>
-    <span class="en">marks a cell whose run lost a lens to a contract failure: its recall is <em>deflated, not low</em>,
-    and it is left out of the median. A red-tinted row has at least one contract failure.</span></p>
+    <p><b>!</b> <span class="cs">označuje buňku, jejíž běh přišel o jednu čočku kvůli selhání kontraktu nebo timeoutu a nemá čisté opakování: úspěšnost je <em>podhodnocená, ne nízká</em>, a do mediánu se nepočítá. Červeně je jen hodnota ve sloupci Kontrakt nebo Timeouty, která není nulová.</span>
+    <span class="en">marks a cell whose run lost a lens to a contract failure or a timeout, with no clean re-run: its recall is
+    <em>deflated, not low</em>, and it is left out of the median. Only a non-zero value in the Contract or Timeouts
+    column is red.</span></p>
     <p><span class="cs"><b>Co benchmark neměří:</b> jedno kolo nad známými chybami. Skutečná revize je vícekolová a hledá
     chyby, které nikdo předem nenastražil. Model, který je tu silný, nemusí být nejlepším členem panelu — ten se kupuje
     za to, co najde <em>navíc</em> oproti ostatním, ne za samostatné skóre.</span>
