@@ -24,11 +24,11 @@
  "possible": 484,
  "measured": {
   "first": "2026-08-20",
-  "last": "2026-11-29"
+  "last": "2026-12-17"
  },
  "totals": {
-  "candidates": 52,
-  "sessions": 1254,
+  "candidates": 57,
+  "sessions": 1375,
   "targets": 8,
   "contract_failures": 5,
   "timeouts": 3,
@@ -109,7 +109,7 @@
   },
   {
    "rank": 2,
-   "candidate": "ollama-direct@hy4:cloud",
+   "candidate": "hy4:cloud@ollama-direct",
    "baseline": false,
    "model": "ollama-direct@hy4:cloud",
    "effort": null,
@@ -541,7 +541,7 @@
   },
   {
    "rank": 8,
-   "candidate": "ollama-direct@inkling-2-small:cloud",
+   "candidate": "inkling-2-small:cloud@ollama-direct",
    "baseline": false,
    "model": "ollama-direct@inkling-2-small:cloud",
    "effort": null,
@@ -613,6 +613,78 @@
   },
   {
    "rank": 9,
+   "candidate": "deepseek-v4.1-flash:1214-cloud@ollama-direct",
+   "baseline": false,
+   "model": "deepseek-v4.1-flash 1214, Dec 2026 release",
+   "effort": null,
+   "route": "ollama/codex",
+   "pays": "sub (ollama)",
+   "points": 360,
+   "possible": 484,
+   "incomplete": false,
+   "tokens": 1099094,
+   "points_per_mtok": 327.5,
+   "cost_usd": 0.48,
+   "cost_per_point_usd": 0.001,
+   "notional": true,
+   "caching_era": "cached",
+   "cached_input_share": 0.66,
+   "cost_per_point_uncached_usd": 0.002,
+   "seconds": 3119,
+   "sessions": 23,
+   "errors": 0,
+   "contract_failures": 0,
+   "timeouts": 0,
+   "other_failures": 0,
+   "measured": {
+    "first": "2026-12-17",
+    "last": "2026-12-17"
+   },
+   "by_target": {
+    "go": {
+     "found": 44,
+     "of": 56,
+     "deflated": false
+    },
+    "design": {
+     "found": 14,
+     "of": 34,
+     "deflated": false
+    },
+    "rust": {
+     "found": 46,
+     "of": 64,
+     "deflated": false
+    },
+    "java": {
+     "found": 54,
+     "of": 69,
+     "deflated": false
+    },
+    "typescript": {
+     "found": 48,
+     "of": 63,
+     "deflated": false
+    },
+    "csharp": {
+     "found": 50,
+     "of": 68,
+     "deflated": false
+    },
+    "cpp": {
+     "found": 55,
+     "of": 64,
+     "deflated": false
+    },
+    "python": {
+     "found": 49,
+     "of": 66,
+     "deflated": false
+    }
+   }
+  },
+  {
+   "rank": 10,
    "candidate": "claude-haiku-5-5",
    "baseline": false,
    "model": "claude-haiku-5-5",
@@ -684,8 +756,80 @@
    }
   },
   {
-   "rank": 10,
-   "candidate": "ollama-codex@beam:cloud",
+   "rank": 11,
+   "candidate": "gpt-6.3-astra",
+   "baseline": false,
+   "model": "gpt-6.3-astra",
+   "effort": "high",
+   "route": "cli",
+   "pays": "sub (chatgpt)",
+   "points": 358,
+   "possible": 484,
+   "incomplete": false,
+   "tokens": 426364,
+   "points_per_mtok": 839.7,
+   "cost_usd": 7.25,
+   "cost_per_point_usd": 0.02,
+   "notional": true,
+   "caching_era": "cached",
+   "cached_input_share": 0.801,
+   "cost_per_point_uncached_usd": 0.048,
+   "seconds": 3000,
+   "sessions": 23,
+   "errors": 0,
+   "contract_failures": 0,
+   "timeouts": 0,
+   "other_failures": 0,
+   "measured": {
+    "first": "2026-12-12",
+    "last": "2026-12-12"
+   },
+   "by_target": {
+    "go": {
+     "found": 40,
+     "of": 56,
+     "deflated": false
+    },
+    "design": {
+     "found": 18,
+     "of": 34,
+     "deflated": false
+    },
+    "rust": {
+     "found": 51,
+     "of": 64,
+     "deflated": false
+    },
+    "java": {
+     "found": 54,
+     "of": 69,
+     "deflated": false
+    },
+    "typescript": {
+     "found": 48,
+     "of": 63,
+     "deflated": false
+    },
+    "csharp": {
+     "found": 48,
+     "of": 68,
+     "deflated": false
+    },
+    "cpp": {
+     "found": 49,
+     "of": 64,
+     "deflated": false
+    },
+    "python": {
+     "found": 50,
+     "of": 66,
+     "deflated": false
+    }
+   }
+  },
+  {
+   "rank": 12,
+   "candidate": "beam:cloud@ollama-codex",
    "baseline": false,
    "model": "ollama-codex@beam:cloud",
    "effort": null,
@@ -756,8 +900,8 @@
    }
   },
   {
-   "rank": 11,
-   "candidate": "codex@google/gemini-4-argon",
+   "rank": 13,
+   "candidate": "google/gemini-4-argon@codex",
    "baseline": false,
    "model": "codex@google/gemini-4-argon",
    "effort": null,
@@ -828,7 +972,7 @@
    }
   },
   {
-   "rank": 12,
+   "rank": 14,
    "candidate": "deepseek/deepseek-v4.1-flash-1017",
    "baseline": false,
    "model": "deepseek-v4.1-flash 1017, Oct 2026 release",
@@ -900,7 +1044,79 @@
    }
   },
   {
-   "rank": 13,
+   "rank": 15,
+   "candidate": "glm-5.4:cloud@ollama-direct",
+   "baseline": false,
+   "model": "ollama-direct@glm-5.4:cloud",
+   "effort": null,
+   "route": "ollama/codex",
+   "pays": "sub (ollama)",
+   "points": 340,
+   "possible": 484,
+   "incomplete": false,
+   "tokens": 1505030,
+   "points_per_mtok": 225.9,
+   "cost_usd": 4.58,
+   "cost_per_point_usd": 0.013,
+   "notional": true,
+   "caching_era": "cached",
+   "cached_input_share": 0.655,
+   "cost_per_point_uncached_usd": 0.019,
+   "seconds": 7470,
+   "sessions": 23,
+   "errors": 0,
+   "contract_failures": 0,
+   "timeouts": 0,
+   "other_failures": 0,
+   "measured": {
+    "first": "2026-12-05",
+    "last": "2026-12-05"
+   },
+   "by_target": {
+    "go": {
+     "found": 37,
+     "of": 56,
+     "deflated": false
+    },
+    "design": {
+     "found": 19,
+     "of": 34,
+     "deflated": false
+    },
+    "rust": {
+     "found": 48,
+     "of": 64,
+     "deflated": false
+    },
+    "java": {
+     "found": 50,
+     "of": 69,
+     "deflated": false
+    },
+    "typescript": {
+     "found": 47,
+     "of": 63,
+     "deflated": false
+    },
+    "csharp": {
+     "found": 46,
+     "of": 68,
+     "deflated": false
+    },
+    "cpp": {
+     "found": 46,
+     "of": 64,
+     "deflated": false
+    },
+    "python": {
+     "found": 47,
+     "of": 66,
+     "deflated": false
+    }
+   }
+  },
+  {
+   "rank": 16,
    "candidate": "qwen/qwen3.8-max",
    "baseline": false,
    "model": "qwen/qwen3.8-max",
@@ -972,7 +1188,7 @@
    }
   },
   {
-   "rank": 14,
+   "rank": 17,
    "candidate": "minimax-m3.1-flash:cloud",
    "baseline": false,
    "model": "minimax-m3.1-flash:cloud",
@@ -1044,7 +1260,79 @@
    }
   },
   {
-   "rank": 15,
+   "rank": 18,
+   "candidate": "ergo:cloud@ollama-direct",
+   "baseline": false,
+   "model": "ollama-direct@ergo:cloud",
+   "effort": null,
+   "route": "ollama/codex",
+   "pays": "sub (ollama)",
+   "points": 329,
+   "possible": 484,
+   "incomplete": false,
+   "tokens": 1419328,
+   "points_per_mtok": 231.8,
+   "cost_usd": 3.23,
+   "cost_per_point_usd": 0.01,
+   "notional": true,
+   "caching_era": "cached",
+   "cached_input_share": 0.707,
+   "cost_per_point_uncached_usd": 0.015,
+   "seconds": 2267,
+   "sessions": 23,
+   "errors": 0,
+   "contract_failures": 0,
+   "timeouts": 0,
+   "other_failures": 0,
+   "measured": {
+    "first": "2026-12-05",
+    "last": "2026-12-05"
+   },
+   "by_target": {
+    "go": {
+     "found": 39,
+     "of": 56,
+     "deflated": false
+    },
+    "design": {
+     "found": 16,
+     "of": 34,
+     "deflated": false
+    },
+    "rust": {
+     "found": 37,
+     "of": 64,
+     "deflated": false
+    },
+    "java": {
+     "found": 49,
+     "of": 69,
+     "deflated": false
+    },
+    "typescript": {
+     "found": 48,
+     "of": 63,
+     "deflated": false
+    },
+    "csharp": {
+     "found": 47,
+     "of": 68,
+     "deflated": false
+    },
+    "cpp": {
+     "found": 48,
+     "of": 64,
+     "deflated": false
+    },
+    "python": {
+     "found": 45,
+     "of": 66,
+     "deflated": false
+    }
+   }
+  },
+  {
+   "rank": 19,
    "candidate": "beam:cloud",
    "baseline": false,
    "model": "beam:cloud",
@@ -1116,7 +1404,7 @@
    }
   },
   {
-   "rank": 16,
+   "rank": 20,
    "candidate": "gpt-6.2-astra",
    "baseline": false,
    "model": "gpt-6.2-astra",
@@ -1188,7 +1476,7 @@
    }
   },
   {
-   "rank": 17,
+   "rank": 21,
    "candidate": "kimi-k3:cloud",
    "baseline": false,
    "model": "kimi-k3:cloud",
@@ -1260,7 +1548,7 @@
    }
   },
   {
-   "rank": 18,
+   "rank": 22,
    "candidate": "gpt-6.2-sol",
    "baseline": false,
    "model": "gpt-6.2-sol",
@@ -1332,7 +1620,7 @@
    }
   },
   {
-   "rank": 19,
+   "rank": 23,
    "candidate": "glm-5.3:cloud",
    "baseline": false,
    "model": "glm-5.3:cloud",
@@ -1404,7 +1692,7 @@
    }
   },
   {
-   "rank": 20,
+   "rank": 24,
    "candidate": "qwen/qwen3.8-27b",
    "baseline": false,
    "model": "qwen/qwen3.8-27b",
@@ -1476,7 +1764,7 @@
    }
   },
   {
-   "rank": 21,
+   "rank": 25,
    "candidate": "deepseek-v4.1-flash:cloud",
    "baseline": false,
    "model": "deepseek-v4.1-flash, Sep 2026 release",
@@ -1548,7 +1836,7 @@
    }
   },
   {
-   "rank": 22,
+   "rank": 26,
    "candidate": "nemotron-3-ultra:cloud",
    "baseline": false,
    "model": "nemotron-3-ultra:cloud",
@@ -1620,8 +1908,80 @@
    }
   },
   {
-   "rank": 23,
-   "candidate": "vllm@bottlecapai/ThinkingCap-Qwen3.8-27B",
+   "rank": 27,
+   "candidate": "qwen/qwen4-35b-a3b",
+   "baseline": false,
+   "model": "qwen/qwen4-35b-a3b",
+   "effort": null,
+   "route": "openrouter",
+   "pays": "credits",
+   "points": 308,
+   "possible": 484,
+   "incomplete": false,
+   "tokens": 1169753,
+   "points_per_mtok": 263.3,
+   "cost_usd": 0.21,
+   "cost_per_point_usd": 0.001,
+   "notional": false,
+   "caching_era": "cached",
+   "cached_input_share": 0.703,
+   "cost_per_point_uncached_usd": 0.001,
+   "seconds": 3329,
+   "sessions": 23,
+   "errors": 0,
+   "contract_failures": 0,
+   "timeouts": 0,
+   "other_failures": 0,
+   "measured": {
+    "first": "2026-12-05",
+    "last": "2026-12-05"
+   },
+   "by_target": {
+    "go": {
+     "found": 36,
+     "of": 56,
+     "deflated": false
+    },
+    "design": {
+     "found": 15,
+     "of": 34,
+     "deflated": false
+    },
+    "rust": {
+     "found": 39,
+     "of": 64,
+     "deflated": false
+    },
+    "java": {
+     "found": 49,
+     "of": 69,
+     "deflated": false
+    },
+    "typescript": {
+     "found": 44,
+     "of": 63,
+     "deflated": false
+    },
+    "csharp": {
+     "found": 43,
+     "of": 68,
+     "deflated": false
+    },
+    "cpp": {
+     "found": 43,
+     "of": 64,
+     "deflated": false
+    },
+    "python": {
+     "found": 39,
+     "of": 66,
+     "deflated": false
+    }
+   }
+  },
+  {
+   "rank": 28,
+   "candidate": "bottlecapai/ThinkingCap-Qwen3.8-27B@vllm",
    "baseline": false,
    "model": "vllm@bottlecapai/ThinkingCap-Qwen3.8-27B",
    "effort": null,
@@ -1692,7 +2052,7 @@
    }
   },
   {
-   "rank": 24,
+   "rank": 29,
    "candidate": "glm-5.3-flash:cloud",
    "baseline": false,
    "model": "glm-5.3-flash:cloud",
@@ -1764,7 +2124,7 @@
    }
   },
   {
-   "rank": 25,
+   "rank": 30,
    "candidate": "nvidia/nemotron-3-ultra-550b-a55b:free",
    "baseline": false,
    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
@@ -1836,8 +2196,8 @@
    }
   },
   {
-   "rank": 26,
-   "candidate": "codex@moonshotai/kimi-k3.1-pro#xhigh",
+   "rank": 31,
+   "candidate": "moonshotai/kimi-k3.1-pro#xhigh@codex",
    "baseline": false,
    "model": "codex@moonshotai/kimi-k3.1-pro#xhigh",
    "effort": null,
@@ -1908,8 +2268,8 @@
    }
   },
   {
-   "rank": 27,
-   "candidate": "ollama-codex@glm-5.3-flash:cloud#max",
+   "rank": 32,
+   "candidate": "glm-5.3-flash:cloud#max@ollama-codex",
    "baseline": false,
    "model": "ollama-codex@glm-5.3-flash:cloud#max",
    "effort": null,
@@ -1980,7 +2340,7 @@
    }
   },
   {
-   "rank": 28,
+   "rank": 33,
    "candidate": "codex",
    "baseline": true,
    "model": "gpt-5.6-sol",
@@ -2052,8 +2412,8 @@
    }
   },
   {
-   "rank": 29,
-   "candidate": "codex@moonshotai/kimi-k3.1-pro",
+   "rank": 34,
+   "candidate": "moonshotai/kimi-k3.1-pro@codex",
    "baseline": false,
    "model": "codex@moonshotai/kimi-k3.1-pro",
    "effort": null,
@@ -2124,8 +2484,8 @@
    }
   },
   {
-   "rank": 30,
-   "candidate": "ollama-direct@mimo-v2.6-flash:cloud",
+   "rank": 35,
+   "candidate": "mimo-v2.6-flash:cloud@ollama-direct",
    "baseline": false,
    "model": "ollama-direct@mimo-v2.6-flash:cloud",
    "effort": null,
@@ -2196,8 +2556,8 @@
    }
   },
   {
-   "rank": 31,
-   "candidate": "ollama-direct@glm-5.3-flash:cloud#max",
+   "rank": 36,
+   "candidate": "glm-5.3-flash:cloud#max@ollama-direct",
    "baseline": false,
    "model": "ollama-direct@glm-5.3-flash:cloud#max",
    "effort": null,
@@ -2268,7 +2628,7 @@
    }
   },
   {
-   "rank": 32,
+   "rank": 37,
    "candidate": "x-ai/grok-4.6",
    "baseline": false,
    "model": "x-ai/grok-4.6",
@@ -2340,7 +2700,7 @@
    }
   },
   {
-   "rank": 33,
+   "rank": 38,
    "candidate": "claude-fable-5",
    "baseline": false,
    "model": "claude-fable-5",
@@ -2412,7 +2772,7 @@
    }
   },
   {
-   "rank": 34,
+   "rank": 39,
    "candidate": "glm-5.2:cloud",
    "baseline": false,
    "model": "glm-5.2:cloud",
@@ -2484,7 +2844,7 @@
    }
   },
   {
-   "rank": 35,
+   "rank": 40,
    "candidate": "gpt-6-astra-xhigh",
    "baseline": false,
    "model": "gpt-6-astra",
@@ -2556,7 +2916,7 @@
    }
   },
   {
-   "rank": 36,
+   "rank": 41,
    "candidate": "deepseek-v4-pro:cloud",
    "baseline": false,
    "model": "deepseek-v4-pro:cloud",
@@ -2628,7 +2988,7 @@
    }
   },
   {
-   "rank": 37,
+   "rank": 42,
    "candidate": "claude-opus-4-8",
    "baseline": false,
    "model": "claude-opus-4-8",
@@ -2700,7 +3060,7 @@
    }
   },
   {
-   "rank": 38,
+   "rank": 43,
    "candidate": "gpt-6-astra",
    "baseline": false,
    "model": "gpt-6-astra",
@@ -2772,7 +3132,7 @@
    }
   },
   {
-   "rank": 39,
+   "rank": 44,
    "candidate": "gpt-6.1-sol",
    "baseline": false,
    "model": "gpt-6.1-sol",
@@ -2844,7 +3204,7 @@
    }
   },
   {
-   "rank": 40,
+   "rank": 45,
    "candidate": "minimax-m3:cloud",
    "baseline": false,
    "model": "minimax-m3:cloud",
@@ -2916,7 +3276,7 @@
    }
   },
   {
-   "rank": 41,
+   "rank": 46,
    "candidate": "deepseek-v4-flash:0731-cloud",
    "baseline": false,
    "model": "deepseek-v4-flash:0731-cloud",
@@ -2988,7 +3348,7 @@
    }
   },
   {
-   "rank": 42,
+   "rank": 47,
    "candidate": "claude-sonnet-5",
    "baseline": false,
    "model": "claude-sonnet-5",
@@ -3060,7 +3420,7 @@
    }
   },
   {
-   "rank": 43,
+   "rank": 48,
    "candidate": "kimi-k2.7-code:cloud",
    "baseline": false,
    "model": "kimi-k2.7-code:cloud",
@@ -3132,7 +3492,7 @@
    }
   },
   {
-   "rank": 44,
+   "rank": 49,
    "candidate": "gpt-oss:120b-cloud",
    "baseline": false,
    "model": "gpt-oss:120b-cloud",
@@ -3204,7 +3564,7 @@
    }
   },
   {
-   "rank": 45,
+   "rank": 50,
    "candidate": "gpt-6.1-terra",
    "baseline": false,
    "model": "gpt-6.1-terra",
@@ -3276,7 +3636,69 @@
    }
   },
   {
-   "rank": 46,
+   "rank": 51,
+   "candidate": "beam-ollama-direct",
+   "baseline": false,
+   "model": "beam:cloud",
+   "effort": "xhigh",
+   "route": "cli",
+   "pays": "sub (chatgpt)",
+   "points": 222,
+   "possible": 347,
+   "incomplete": true,
+   "tokens": 1321387,
+   "points_per_mtok": 168.0,
+   "cost_usd": null,
+   "cost_per_point_usd": null,
+   "notional": true,
+   "caching_era": "cached",
+   "cached_input_share": 0.813,
+   "cost_per_point_uncached_usd": null,
+   "seconds": 2202,
+   "sessions": 26,
+   "errors": 0,
+   "contract_failures": 0,
+   "timeouts": 0,
+   "other_failures": 0,
+   "measured": {
+    "first": "2026-10-28",
+    "last": "2026-12-05"
+   },
+   "by_target": {
+    "go": {
+     "found": 39,
+     "of": 56,
+     "deflated": false
+    },
+    "design": {
+     "found": 17,
+     "of": 34,
+     "deflated": false
+    },
+    "rust": {
+     "found": 42,
+     "of": 64,
+     "deflated": false
+    },
+    "typescript": {
+     "found": 43,
+     "of": 63,
+     "deflated": false
+    },
+    "python": {
+     "found": 50,
+     "of": 66,
+     "deflated": false
+    },
+    "cpp": {
+     "found": 31,
+     "of": 64,
+     "deflated": false
+    }
+   }
+  },
+  {
+   "rank": 52,
    "candidate": "gpt-5.6-terra",
    "baseline": false,
    "model": "gpt-5.6-terra",
@@ -3348,7 +3770,7 @@
    }
   },
   {
-   "rank": 47,
+   "rank": 53,
    "candidate": "gpt-6-sol",
    "baseline": false,
    "model": "gpt-6-sol",
@@ -3420,69 +3842,7 @@
    }
   },
   {
-   "rank": 48,
-   "candidate": "beam-ollama-direct",
-   "baseline": false,
-   "model": "beam:cloud",
-   "effort": "xhigh",
-   "route": "cli",
-   "pays": "sub (chatgpt)",
-   "points": 218,
-   "possible": 347,
-   "incomplete": true,
-   "tokens": 982264,
-   "points_per_mtok": 221.9,
-   "cost_usd": null,
-   "cost_per_point_usd": null,
-   "notional": true,
-   "caching_era": "cached",
-   "cached_input_share": 0.834,
-   "cost_per_point_uncached_usd": null,
-   "seconds": 1443,
-   "sessions": 20,
-   "errors": 0,
-   "contract_failures": 0,
-   "timeouts": 0,
-   "other_failures": 0,
-   "measured": {
-    "first": "2026-10-28",
-    "last": "2026-11-24"
-   },
-   "by_target": {
-    "go": {
-     "found": 38,
-     "of": 56,
-     "deflated": false
-    },
-    "design": {
-     "found": 17,
-     "of": 34,
-     "deflated": false
-    },
-    "rust": {
-     "found": 39,
-     "of": 64,
-     "deflated": false
-    },
-    "typescript": {
-     "found": 43,
-     "of": 63,
-     "deflated": false
-    },
-    "python": {
-     "found": 50,
-     "of": 66,
-     "deflated": false
-    },
-    "cpp": {
-     "found": 31,
-     "of": 64,
-     "deflated": false
-    }
-   }
-  },
-  {
-   "rank": 49,
+   "rank": 54,
    "candidate": "qwen3.5:397b-cloud",
    "baseline": false,
    "model": "qwen3.5:397b-cloud",
@@ -3554,7 +3914,7 @@
    }
   },
   {
-   "rank": 50,
+   "rank": 55,
    "candidate": "gemma4:31b-cloud",
    "baseline": false,
    "model": "gemma4:31b-cloud",
@@ -3626,7 +3986,7 @@
    }
   },
   {
-   "rank": 51,
+   "rank": 56,
    "candidate": "muse-spark-open:cloud",
    "baseline": false,
    "model": "muse-spark-open:cloud",
@@ -3698,7 +4058,7 @@
    }
   },
   {
-   "rank": 52,
+   "rank": 57,
    "candidate": "beam-ollama-direct-fallback",
    "baseline": false,
    "model": "beam-ollama-direct-fallback",
